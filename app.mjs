@@ -4,7 +4,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const storageKey = 'studyscope-v1';
 let tasks = [], current = null;
 $('start').value = today(); $('due').value = today();
-function save() { try { localStorage.setItem(storageKey, JSON.stringify({ tasks, start: $('start').value, capacity: +$('capacity').value })); } catch { $('error').textContent = 'This browser cannot save your workspace. You can still plan and export this session.'; } }
+function save() { try { localStorage.setItem(storageKey, JSON.stringify({ tasks, start: $('start').value, capacity: +$('capacity').value })); } catch { $('error').textContent = 'This browser cannot save your workspace. You can still plan and export scheduled sessions; CSV is not a workspace backup.'; } }
 function node(tag, text, className) { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el; }
 const pretty = value => new Date(value + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 function render() {
@@ -50,12 +50,12 @@ $('task-form').addEventListener('submit', event => {
 });
 for (const id of ['start','capacity']) $(id).addEventListener('input', () => { $('error').textContent = ''; render(); save(); });
 $('sample').addEventListener('click', () => {
-  if (tasks.length && !confirm('Replace your current tasks with the sample? Your existing tasks will be removed from this browser. Export them first if needed.')) return;
+  if (tasks.length && !confirm('Replace your current tasks with the sample? Your existing tasks will be removed from this browser. CSV contains scheduled sessions only and cannot restore your workspace. Keep a separate record of your tasks before continuing.')) return;
   $('start').value = today(); $('capacity').value = '120'; const first = dayNumber(today());
   tasks = [{id:'sample-1',title:'Linear algebra problem set',due:dateString(first+1),minutes:150},{id:'sample-2',title:'Build a project prototype',due:dateString(first+3),minutes:240},{id:'sample-3',title:'Review lecture notes',due:dateString(first+4),minutes:90}]; save(); $('error').textContent = ''; render();
 });
-$('clear').addEventListener('click', () => { if (!tasks.length || confirm('Clear all tasks saved in this browser? Export your plan first if you want to keep it.')) { tasks=[]; save(); $('error').textContent=''; render(); } });
-$('export').addEventListener('click', () => { if (!current?.days.length) return; const blob = new Blob([csv(current)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a'); a.href=url;a.download='studyscope-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); });
+$('clear').addEventListener('click', () => { if (!tasks.length || confirm('Clear all tasks saved in this browser? CSV contains scheduled sessions only and cannot restore your workspace. Keep a separate record of your tasks before continuing.')) { tasks=[]; save(); $('error').textContent=''; render(); } });
+$('export').addEventListener('click', () => { if (!current?.days.length) return; const blob = new Blob([csv(current)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a'); a.href=url;a.download='studyscope-scheduled-sessions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); });
 try {
   const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
   if (data) {

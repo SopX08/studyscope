@@ -4,7 +4,7 @@ Turn assignment estimates into a realistic daily study plan. StudyScope helps st
 
 ## Use it
 
-Set a start date and daily focus time, then add tasks with deadlines and estimated minutes. Earlier deadlines get capacity first. Work can split across days, including the due date. Overdue or excess work remains visibly unscheduled. Try the built-in sample and move the focus-time slider to explore tradeoffs. Export allocated sessions as CSV.
+Set a start date and daily focus time, then add tasks with deadlines and estimated minutes. Earlier deadlines get capacity first. Work can split across days, including the due date. Overdue or excess work remains visibly unscheduled. Try the built-in sample and move the focus-time slider to explore tradeoffs. Export allocated sessions as CSV. The export contains scheduled date, task title and allocated minutes only. It omits deadlines, original estimates and unscheduled work, and cannot restore a workspace; keep a separate record before clearing or replacing tasks. The export is unavailable when no sessions fit.
 
 No account, backend, API key or paid service is needed. Tasks stay in browser localStorage. Google Fonts is used for typography; system-font fallbacks work when offline. The app makes no AI service calls and includes no analytics. Clearing browser storage removes saved work. CSV exports contain task names and should be shared only intentionally.
 
@@ -26,7 +26,7 @@ Node.js 18+ is sufficient. There are no npm dependencies:
 node --test planner.test.mjs
 ```
 
-Tests cover deadline ordering, split allocations, overdue tasks, overflow, invalid input, date-only arithmetic, CSV quoting/formula handling and work/capacity conservation across varied workloads.
+Tests cover deadline ordering, split allocations, overdue tasks, overflow, invalid input, date-only arithmetic, CSV quoting/formula handling, partially scheduled and fully overdue export boundaries and work/capacity conservation across varied workloads.
 
 ## Design
 
