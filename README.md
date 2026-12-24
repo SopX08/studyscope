@@ -8,6 +8,14 @@ Set a start date and daily focus time, then add tasks with deadlines and estimat
 
 No account, backend, API key or paid service is needed. Tasks stay in browser localStorage. Google Fonts is used for typography; system-font fallbacks work when offline. The app makes no AI service calls and includes no analytics. Clearing browser storage removes saved work. CSV exports contain task names and should be shared only intentionally.
 
+## Protecting saved tasks in the current app
+
+The current `main` app has a confirmed data-loss bug when the plan start date is blank or more than one year before a task deadline. Those invalid settings can be saved. After a reload, tasks can disappear from the view; correcting the date can then overwrite the saved task list.
+
+Keep an independent record of important task titles, deadlines and estimates before changing the plan start date. Keep the date filled in and within the supported planning window. If tasks disappear after an invalid date and reload, stop editing that workspace: do not add or remove tasks, correct settings, clear the workspace or load the sample until the stored data has been preserved. The saved task list may still be recoverable at that point. CSV exports cannot serve as a workspace backup.
+
+The [isolated recovery fix](https://github.com/SopX08/studyscope/commit/aaa12921a2d5bc6a540accaff5bd71a9aff242ff) rejects invalid saves and recovers valid task lists from legacy invalid settings. It has 18 passing tests and was checked in an actual browser with synthetic data by OpenAI ChatGPT/Codex on Sophia Xu's behalf. It remains on `fix/preserve-tasks-invalid-settings`; the submitted app has not been updated. It cannot recover task data that has already been overwritten or cleared.
+
 ## Run locally
 
 Use a static web server so ES modules load correctly:
