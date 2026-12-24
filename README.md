@@ -23,7 +23,7 @@ Open http://localhost:8000. Do not just double-click index.html; browsers can bl
 Node.js 18+ is sufficient. There are no npm dependencies:
 
 ```sh
-node --test planner.test.mjs
+node --test planner.test.mjs workspace.test.mjs
 ```
 
 Tests cover deadline ordering, split allocations, overdue tasks, overflow, invalid input, date-only arithmetic, CSV quoting/formula handling, partially scheduled and fully overdue export boundaries and work/capacity conservation across varied workloads.
@@ -31,7 +31,8 @@ Tests cover deadline ordering, split allocations, overdue tasks, overflow, inval
 ## Design
 
 - `planner.mjs`: pure earliest-deadline-first allocator and CSV export.
-- `app.mjs`: validated form inputs, local storage, safe text rendering and interactive schedule.
+- `app.mjs`: validated form inputs, safe text rendering and interactive schedule.
+- `workspace.mjs`: task recovery independent of plan settings, validation before storage writes and saved-snapshot preservation.
 - `styles.css`: responsive layout with keyboard focus states.
 - `index.html`: semantic controls and live plan status.
 
@@ -44,3 +45,14 @@ Every day has the same capacity; there are no class times, appointments, breaks 
 ## Build and AI disclosure
 
 Created during Syntax Hacks 2026 in December 2026. OpenAI ChatGPT/Codex generated the initial implementation, UI design, documentation and tests and performed verification on Sophia's behalf. No existing hackathon project or third-party template was reused. The planning algorithm is deterministic JavaScript; it does not use a predictive model. External resource: Google Fonts (DM Sans and Manrope), with system fallbacks. AI assistance should be disclosed in any hackathon submission.
+
+
+## Isolated workspace recovery fix
+
+This branch is based on `fix/scheduled-session-export`. It has not been merged into the submitted app or its deployment. Clearing the plan start date or moving it more than a year before a task deadline previously saved invalid settings; reloading hid the saved tasks, and correcting the date could replace them with an empty list.
+
+Settings and task changes now validate before replacing the saved workspace. Invalid settings leave tasks visible, clear the stale schedule and disable CSV export with a specific correction message. Reload restores the last valid snapshot. For a workspace already saved with invalid settings by the old version, valid tasks are recovered separately and remain available while the user corrects the settings; overdue tasks stay flagged. Unreadable task data remains untouched until explicit clear/sample replacement. Storage failures report that changes remain in the current tab and that reloading restores the previously saved workspace. This does not recover task data that was already overwritten or cleared.
+
+All 18 Node tests pass (the prior ten plus eight recovery/storage regressions). New cases cover blank and too-early dates, unchanged snapshots on rejected saves, legacy invalid settings, overdue-task retention, invalid capacity, malformed saved data, storage failure and ordinary replacement operations.
+
+On December 24, 2026, the assistant reproduced both failures in a private browser preview using synthetic data and an isolated storage key. Loading the exact legacy too-early snapshot with the fix recovered its 140-minute task; correcting the start to January 13, 2027 and reloading retained it as overdue. Browser checks also verified rejected blank/too-early edits, last-valid-date restoration after reload, ordinary add/save/delete, clear cancellation and confirmation, and sample replacement cancellation and confirmation. Legacy blank-date recovery and storage failure were covered by Node tests, not a separate browser fixture. Authentic screenshots were captured during browser verification. OpenAI ChatGPT/Codex implemented and tested this fix on Sophia Xu's behalf; this does not imply Sophia personally wrote or tested it.
